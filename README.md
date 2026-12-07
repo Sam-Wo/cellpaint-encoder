@@ -4,6 +4,8 @@ Self-supervised (DINO) ViT-S/16 encoder for 5-channel Cell Painting images from 
 
 **Status:** design pre-registered in [DESIGN.md](DESIGN.md) (first commit); analysis plan frozen in [PREREG.md](PREREG.md) (tag `prereg-v1`) before the GPU pilot. The code is complete and tested on CPU, including a smoke run on a handful of real JUMP sites. **No GPU training has been run.** [RUNBOOK.md](RUNBOOK.md) gives the exact commands for the gates, the pilot, the full run and the cut-down run.
 
+![Architecture: 5-channel tile, multi-crop views, DINO student and teacher, training and evaluation](docs/img/architecture.svg)
+
 ## Layout
 
 The layout follows DESIGN.md §7. The configs are flat (`configs/{full,cutdown,pilot,smoke_cpu}.yaml` plus `configs/ablations/`), and `scripts/write_shards.py` is the cache builder that §7 calls `build_cache.py`.
