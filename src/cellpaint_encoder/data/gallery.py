@@ -28,7 +28,13 @@ class ByteCapExceeded(RuntimeError):
 
 
 def key_from_url(url: str) -> str:
-    """``s3://cellpainting-gallery/cpg0016-jump/...`` or an https URL -> bucket key."""
+    """``s3://cellpainting-gallery/cpg0016-jump/...`` or an https URL -> bucket key.
+
+    An empty key is rejected: it would address the bucket root, which S3 answers with an XML
+    listing and HTTP 200, so a missing key would reach the TIFF decoder as data (DEVIATIONS.md D4).
+    """
+    if not isinstance(url, str) or not url.strip():
+        raise ValueError(f"empty object key: {url!r}")
     if url.startswith("s3://"):
         b, _, key = url[5:].partition("/")
         if b != BUCKET:

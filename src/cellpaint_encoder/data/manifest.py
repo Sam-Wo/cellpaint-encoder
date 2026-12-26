@@ -21,6 +21,7 @@ import hashlib
 import numpy as np
 import pandas as pd
 
+from .. import CHANNELS
 from ..config import DataCfg
 
 ROLE_COLS = ["train", "eval_set", "dev", "norm", "eval_dmso", "dev_dmso"]
@@ -97,8 +98,32 @@ def build_manifest(
             frames.append(_extra_rows(cfg, load_data[r.plate], r.eval_set, seed))
     m = pd.concat(frames, ignore_index=True)
     m = m[m.train | (m.eval_set != "") | m.norm].reset_index(drop=True)
+    m = drop_incomplete_sites(m)
     check_manifest(m, cfg)
     return m
+
+
+def drop_incomplete_sites(m: pd.DataFrame) -> pd.DataFrame:
+    """Drop sites whose ``load_data`` row carries no URL for one of the five stains.
+
+    JUMP's own index has such gaps (DEVIATIONS.md D4: one site of source_3 BR5876c3 has no RNA
+    URL, 1 row in 291,746). The site cannot be built, because a 5-channel sample needs all five
+    stains. The drop happens after every seeded selection above, so it removes exactly the
+    defective site and cannot shift any other row.
+    """
+    cols = [f"key_{c}" for c in CHANNELS if f"key_{c}" in m.columns]
+    if not cols:
+        return m
+    bad = pd.concat([m[c].isna() | (m[c].astype(str).str.strip() == "") for c in cols], axis=1).any(axis=1)
+    if not bad.any():
+        return m
+    for r in m[bad].itertuples():
+        miss = [c for c in cols if pd.isna(getattr(r, c)) or not str(getattr(r, c)).strip()]
+        print(
+            f"manifest: dropping {r.source} {r.plate} {r.well} site {r.site} "
+            f"(no URL for {', '.join(c[4:] for c in miss)})"
+        )
+    return m[~bad].reset_index(drop=True)
 
 
 def _plate_rows(

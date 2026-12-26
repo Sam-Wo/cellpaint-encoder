@@ -208,3 +208,40 @@ def test_written_index_leak_check(world):
         check_train_index(leak, m, c)
     with pytest.raises(AssertionError):
         check_train_index(m[m.source == "source_6"][["source", "plate", "well", "site"]].head(2), m, c)
+
+
+def test_drops_site_missing_a_channel_url(world):
+    """JUMP's index has sites with no URL for one stain (DEVIATIONS.md D4).
+
+    The site is dropped, every other row is untouched, and the drop happens after the seeded
+    selection, so no other site shifts.
+    """
+    anchor, ld = world
+    c = cfg()
+    before = build_manifest(c, anchor, ld)
+    victim = before[before.train].iloc[0]
+
+    holed = {k: v.copy() for k, v in ld.items()}
+    p = holed[victim.plate]
+    row = (p.well == victim.well) & (p.site == victim.site)
+    assert row.sum() == 1
+    p.loc[row, "key_RNA"] = ""
+
+    after = build_manifest(c, anchor, holed)
+    assert len(after) == len(before) - 1
+    gone = (after.plate == victim.plate) & (after.well == victim.well) & (after.site == victim.site)
+    assert not gone.any()
+    keep = ["source", "plate", "well", "site", "train", "dev", "norm", "eval_set"]
+    rest = before[
+        ~((before.plate == victim.plate) & (before.well == victim.well) & (before.site == victim.site))
+    ]
+    pd.testing.assert_frame_equal(rest[keep].reset_index(drop=True), after[keep].reset_index(drop=True))
+
+
+def test_gallery_rejects_an_empty_key():
+    from cellpaint_encoder.data.gallery import key_from_url
+
+    for bad in ("", "   ", None):
+        with pytest.raises(ValueError):
+            key_from_url(bad)
+    assert key_from_url("cpg0016-jump/a.tiff") == "cpg0016-jump/a.tiff"
