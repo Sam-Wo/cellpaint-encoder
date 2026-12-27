@@ -62,7 +62,9 @@ def parse_load_data(raw: bytes | str | pd.DataFrame) -> pd.DataFrame:
         }
     )
     for c in CHANNELS:
-        keys = df[f"URL_Orig{c}"].astype(str).map(key_from_url)
+        # A blank URL becomes an empty key here; manifest.drop_incomplete_sites removes the
+        # whole site afterwards, after the seeded selection, so no other row shifts.
+        keys = df[f"URL_Orig{c}"].astype(str).map(lambda u: key_from_url(u, allow_empty=True))
         bad = keys[keys.str.contains(SKIP_FILE)]
         if len(bad):
             raise ValueError(f"calibration/thumbnail file mapped as {c}: {bad.iloc[0]}")
@@ -70,7 +72,7 @@ def parse_load_data(raw: bytes | str | pd.DataFrame) -> pd.DataFrame:
     for c in CHANNELS:
         col = f"URL_Illum{c}"
         if col in df.columns:
-            out[f"illum_{c}"] = df[col].astype(str).map(key_from_url)
+            out[f"illum_{c}"] = df[col].astype(str).map(lambda u: key_from_url(u, allow_empty=True))
     rc = out["well"].map(well_to_rc)
     out["row"] = rc.map(lambda t: t[0]).astype(int)
     out["col"] = rc.map(lambda t: t[1]).astype(int)

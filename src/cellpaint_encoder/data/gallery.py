@@ -27,13 +27,21 @@ class ByteCapExceeded(RuntimeError):
     pass
 
 
-def key_from_url(url: str) -> str:
+def key_from_url(url: str, allow_empty: bool = False) -> str:
     """``s3://cellpainting-gallery/cpg0016-jump/...`` or an https URL -> bucket key.
 
     An empty key is rejected: it would address the bucket root, which S3 answers with an XML
-    listing and HTTP 200, so a missing key would reach the TIFF decoder as data (DEVIATIONS.md D4).
+    listing and HTTP 200, so a missing key would reach the TIFF decoder as data (DEVIATIONS.md D7).
+
+    ``allow_empty=True`` returns ``""`` instead of raising, for *parsing* a load_data table, where
+    a blank URL is a real and recoverable condition: one JUMP site in 291,746 has no RNA URL, and
+    ``manifest.drop_incomplete_sites`` removes such rows after the seeded selection. Rejecting it
+    at parse time would instead abort the whole manifest build. ``Gallery.get`` always validates
+    with the strict default, so an empty key can never reach S3.
     """
     if not isinstance(url, str) or not url.strip():
+        if allow_empty:
+            return ""
         raise ValueError(f"empty object key: {url!r}")
     if url.startswith("s3://"):
         b, _, key = url[5:].partition("/")

@@ -211,7 +211,7 @@ def test_written_index_leak_check(world):
 
 
 def test_drops_site_missing_a_channel_url(world):
-    """JUMP's index has sites with no URL for one stain (DEVIATIONS.md D4).
+    """JUMP's index has sites with no URL for one stain (DEVIATIONS.md D7).
 
     The site is dropped, every other row is untouched, and the drop happens after the seeded
     selection, so no other site shifts.
@@ -245,3 +245,40 @@ def test_gallery_rejects_an_empty_key():
         with pytest.raises(ValueError):
             key_from_url(bad)
     assert key_from_url("cpg0016-jump/a.tiff") == "cpg0016-jump/a.tiff"
+
+
+def test_parse_load_data_tolerates_a_blank_url_but_the_gallery_still_refuses_it():
+    """The blank RNA URL on one JUMP site must not abort the manifest build: parsing maps it to an
+    empty key and drop_incomplete_sites removes the site. Fetching one is still a hard error, so an
+    empty key can never reach S3 and come back as the bucket's XML listing (DEVIATIONS.md D7)."""
+    from cellpaint_encoder.data.gallery import key_from_url
+    from cellpaint_encoder.data.load_data import parse_load_data
+    from cellpaint_encoder.data.manifest import drop_incomplete_sites
+
+    # strict by default, permissive only where parsing asks for it
+    for bad in ("", "   ", None):
+        with pytest.raises(ValueError):
+            key_from_url(bad)
+        assert key_from_url(bad, allow_empty=True) == ""
+
+    base = {
+        "Metadata_Source": ["source_3"] * 2,
+        "Metadata_Batch": ["CP60"] * 2,
+        "Metadata_Plate": ["BR5876c3"] * 2,
+        "Metadata_Well": ["K22", "K23"],
+        "Metadata_Site": [8, 8],
+    }
+    for c in CHANNELS:
+        base[f"URL_Orig{c}"] = [
+            f"s3://cellpainting-gallery/cpg0016-jump/{c}_a.tiff",
+            f"s3://cellpainting-gallery/cpg0016-jump/{c}_b.tiff",
+        ]
+    base["URL_OrigRNA"][0] = ""  # the real defect: one site with no RNA URL
+
+    out = parse_load_data(pd.DataFrame(base))
+    assert len(out) == 2, "parsing must not drop or fail on the blank URL"
+    assert out.loc[0, "key_RNA"] == ""
+    assert out.loc[1, "key_RNA"].endswith("RNA_b.tiff")
+
+    kept = drop_incomplete_sites(out)
+    assert len(kept) == 1 and kept.iloc[0]["well"] == "K23"

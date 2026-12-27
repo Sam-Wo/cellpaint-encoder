@@ -106,7 +106,7 @@ def build_manifest(
 def drop_incomplete_sites(m: pd.DataFrame) -> pd.DataFrame:
     """Drop sites whose ``load_data`` row carries no URL for one of the five stains.
 
-    JUMP's own index has such gaps (DEVIATIONS.md D4: one site of source_3 BR5876c3 has no RNA
+    JUMP's own index has such gaps (DEVIATIONS.md D7: one site of source_3 BR5876c3 has no RNA
     URL, 1 row in 291,746). The site cannot be built, because a 5-channel sample needs all five
     stains. The drop happens after every seeded selection above, so it removes exactly the
     defective site and cannot shift any other row.
