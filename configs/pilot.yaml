@@ -1,5 +1,6 @@
-# G1 pilot (DESIGN.md 5.4): the full-plan model and schedule, stopped after 2 h of wall clock.
-# The LR/temperature/momentum schedules are those of the 100-epoch run (max_minutes does not
+# G1 pilot (DESIGN.md 5.4): the full-plan model and schedule, stopped at the end of the LR warmup
+# (epoch 10; DEVIATIONS.md D5 - it was 2 h of wall clock until 2026-12-27).
+# The LR/temperature/momentum schedules are those of the 100-epoch run (the stopping keys do not
 # change them), so the pilot measures exactly the throughput and early dynamics of the main run.
 base: full.yaml
 data:
@@ -27,7 +28,13 @@ data:
     source_15: 0.597976
 run:
   name: pilot
-  max_minutes: 120
+  # The pilot ends at the end of the LR warmup (run.warmup_epochs = 10), not at a wall-clock time:
+  # 10 x 1,370 steps/epoch = 13,700 of the full run's 137,000. See DEVIATIONS.md D5 - the first
+  # pilot stopped at epoch 7, inside the warmup, and failed G1(c) there. max_minutes is now only a
+  # runaway guard (10 epochs is ~2.9 h at the measured 339 samples/s wall-clock). Both keys are in
+  # NON_SCIENCE_KEYS, so the run hash is unchanged at c900494f6d.
+  max_steps: 13700
+  max_minutes: 300
   ckpt_every_minutes: 30
 eval:
-  dev_every_epochs: 1          # one dev evaluation at the end of the first epoch (~25 min at 250/s)
+  dev_every_epochs: 1          # a dev evaluation at the end of every epoch; G1(c) reads the last

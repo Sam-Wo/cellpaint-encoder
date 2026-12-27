@@ -1,0 +1,8 @@
+{
+ "workers": 10,
+ "samples": 25600,
+ "samples_per_s": 633.3561803384371,
+ "compressed_MB_per_s": 357.32120041441146,
+ "samples_per_s_per_worker": 63.33561803384371,
+ "mean_compressed_MB": 0.5641710170467983
+}

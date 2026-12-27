@@ -4,7 +4,7 @@
 #   bash scripts/pod.sh g0         # manifest + S3 / cache-rate / pixel-size checks (CPU pod is enough)
 #   bash scripts/pod.sh cache      # tile cache + dev cache, then loader benchmark
 #   bash scripts/pod.sh baselines  # dev-cache ImageNet/random baselines (G-B, our side; no source_6 metrics)
-#   bash scripts/pod.sh pilot      # G1: 2 h of the main run + gate report       <- the GPU pilot
+#   bash scripts/pod.sh pilot      # G1: main run to the end of LR warmup (epoch 10) + gate report
 #   bash scripts/pod.sh main       # continue seed 0 to 100 epochs (resumes the pilot)
 #   bash scripts/pod.sh seed1 | abl_natural_mix | abl_perimage_norm | abl_scratch
 # Environment: CFG (default configs/full.yaml), RUN_ROOT (default runs),
@@ -80,6 +80,10 @@ case "$STAGE" in
     python scripts/bench_io.py cache --config "$CFG" --sites 200 --workers "$PROCS" | tee results/g0_cache.json
     ;;
   cache)
+    # Record the training-row fingerprint before ~2 h of cache building (DEVIATIONS.md D6). The row
+    # count is the check that carries over from the 2026-12-26 build; the hash is recorded so later
+    # rebuilds can be compared with this one.
+    python scripts/manifest_fingerprint.py --expect-rows 178467 | tee results/manifest_fingerprint.txt
     python scripts/write_shards.py --config "$CFG" --procs "$PROCS"
     python scripts/bench_io.py loader --config "$CFG" --batches 100 | tee results/g0_loader.json
     ;;

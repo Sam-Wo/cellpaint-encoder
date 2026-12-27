@@ -1,0 +1,33 @@
+dev cache rebuild Sat Dec 26 20:07:53 UTC 2026, git fc55ab2
+{
+ "plate_norm_plates": 392,
+ "norm_seconds": 0.02,
+ "procs": 69,
+ "resample_um_per_px": 0.65,
+ "resample_tol": 0.02,
+ "resample_scales": {
+  "source_10": 1.0,
+  "source_2": 1.0,
+  "source_3": 0.9199630769230768,
+  "source_8": 1.081846153846154
+ },
+ "dev": {
+  "sites": 13386,
+  "seconds": 927.81,
+  "sites_per_s_wall": 14.42753721768959,
+  "site_size": 896,
+  "resample_um_per_px": 0.65,
+  "resample_tol": 0.02,
+  "resample_scales": {
+   "source_2": 1.0,
+   "source_3": 0.9199630769230768,
+   "source_8": 1.081846153846154
+  },
+  "samples_written": 13386
+ },
+ "read_decode_illum_normalise_s_per_site_one_core": 1.6360527339331437,
+ "tile_filter_s_per_site_one_core": 0.0011620021945743055,
+ "wall_seconds": 928.8,
+ "bytes_downloaded": 155996092753
+}
+CACHE_EXIT rc=0 Sat Dec 26 20:24:15 UTC 2026

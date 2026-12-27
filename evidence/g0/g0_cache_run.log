@@ -1,0 +1,5 @@
+G0 started Sat Dec 26 17:12:36 UTC 2026
+s3 rc=0
+cache bench rc=0
+S3 MB/s 100.1524742741986 over 608.5823650360107 s; cache sites/s 49.9322140248079
+GATE FAILED: cache NOT started

@@ -1,0 +1,22 @@
+{
+ "encoder": "random_init",
+ "dev_cross_source_mAP": 0.03359302992535177,
+ "by_query_source": {
+  "source_2": 0.03532703733895449,
+  "source_3": 0.032472286592645075,
+  "source_8": 0.03295215088569692
+ },
+ "M1_mAP": 0.06743929128693565,
+ "M2_mAP": 0.042514121310696526,
+ "eps": 10.0,
+ "position_probe": {
+  "n_wells": 704,
+  "n_plates": 176,
+  "chance_row": 0.0625,
+  "chance_col": 0.041666666666666664,
+  "bal_acc_row": 0.07229945208742747,
+  "bal_acc_col": 0.6589433913520846,
+  "edge_auc": 0.6004955382924422
+ },
+ "n_wells": 1679
+}

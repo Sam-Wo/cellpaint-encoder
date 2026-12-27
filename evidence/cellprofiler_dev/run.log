@@ -1,0 +1,3 @@
+cellprofiler: wells=1679 eps=10.0 dev_xsrc_mAP=0.1480 M1=0.1720 M2=0.1378
+{}
+wrote results/dev_cp_devwells

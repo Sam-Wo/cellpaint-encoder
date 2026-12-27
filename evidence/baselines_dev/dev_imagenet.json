@@ -1,0 +1,22 @@
+{
+ "encoder": "imagenet_dino",
+ "dev_cross_source_mAP": 0.10102212160316339,
+ "by_query_source": {
+  "source_2": 0.10729138435266987,
+  "source_3": 0.09660032524601068,
+  "source_8": 0.0990791642797289
+ },
+ "M1_mAP": 0.1424818777750013,
+ "M2_mAP": 0.08839541703377343,
+ "eps": 10.0,
+ "position_probe": {
+  "n_wells": 704,
+  "n_plates": 176,
+  "chance_row": 0.0625,
+  "chance_col": 0.041666666666666664,
+  "bal_acc_row": 0.11437220548426083,
+  "bal_acc_col": 0.5595795524267768,
+  "edge_auc": 0.7219024199407591
+ },
+ "n_wells": 1679
+}

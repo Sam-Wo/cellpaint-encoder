@@ -64,11 +64,20 @@ bash scripts/pod.sh setup
 scp -P <PORT> -r data/anchor root@<HOST>:/workspace/cellpaint-encoder/data/
 ```
 
-**Backups.** The instance disk holds the only copy of everything. After G1, G2 and G3, after every finished run, and every few hours during the main run, copy the run logs, the newest checkpoint (0.71 GB) and `results/` to the laptop:
+**Backups.** The instance disk holds the only copy of everything, and **destroying the instance destroys the disk with it** - caches, checkpoints, manifest and all. After G1, G2 and G3, after every finished run, and every few hours during the main run, copy the run logs, the newest checkpoint (0.71 GB) and `results/` to the laptop:
 
 ```
 scp -P <PORT> -r root@<HOST>:/workspace/cellpaint-encoder/results ./results_vast
+scp -P <PORT> -r root@<HOST>:/workspace/cellpaint-encoder/runs/full_seed0 ./runs_vast      # logs + checkpoints
 ```
+
+**This bit it once (D6).** On 2026-12-27 both instances were destroyed to stop idle billing while the G1 response was still being decided, and the pilot checkpoint went with them: only `results/` and the run CSVs had been copied off. The logs are small and the checkpoint is 0.71 GB, so copy the checkpoint too, **before** destroying anything, not just the logs. Rebuilding the caches costs about 2 h of instance time and ~1.9 TB of transfer.
+
+**Before you destroy, check in this order:** the newest checkpoint is on the laptop and opens; `results/` is on the laptop; any gate report you still need to read is on the laptop. Only then destroy.
+
+**Idle instances bill at the full rate.** A gated run script that stops at a failed gate leaves the GPU idle but billing. When a gate fails overnight, the instance keeps charging until someone acts: the G1 failure above left it idle for about 10 h. If a long chain might halt unattended, either copy off and destroy as soon as it halts, or accept the idle cost knowingly.
+
+**Rebuilding versus keeping the cache.** The training cache costs ~1.9 TB of transfer and ~94 min to build, then ~$0.11/GB-month to keep on a live instance. If the plan needs more than one rental, price a persistent vast.ai volume against rebuilding; if it needs only one, rebuild and destroy.
 
 **Stopping and destroying.**
 - **Do not stop the instance between stages.** Storage keeps billing while it is stopped. Whether the GPU can be rented by someone else meanwhile, so that the instance cannot restart, is not documented; treat it as a risk.
@@ -162,7 +171,7 @@ Costs are the planning numbers of DESIGN §5.3 at $2.19/h, given as **cumulative
 | G0 data | `bash scripts/pod.sh g0` | RunPod **CPU** pod, 8–16 vCPU (vast.ai: the GPU instance itself, ≥ 16 vCPU) | (1) `results/g0_s3.json` MB_per_s ≥ 150 over 600 s; under 100 → Option B (vast.ai: another host first, see §1 Option V). (2) `results/g0_cache.json` sites_per_s ≥ 40. (3) `build_manifest` raises if any stain is missing in any plate (validates the channel map for every source used). (4) illum dtypes and shapes are printed in `data/write_shards_summary.json` after `cache`. (5) pixel size: see §4 | ≤ 2 |
 | Cache | `bash scripts/pod.sh cache` | same CPU pod, or the GPU pod while it is idle | `data/shards/train/stats.json`: `tiles_written` ≈ 357k (the cell filter may drop a few %), `zstd_ratio` ≤ 0.7; `results/g0_loader.json` samples_per_s ≥ 400 | ≤ 13 (CPU pod) |
 | G-B baselines | `bash scripts/pod.sh baselines`; CellProfiler: `python scripts/evaluate.py --config configs/full.yaml --cellprofiler-gallery --out results/dev_cp` (CPU, 6.1 GB of profiles); DeepCellMorpho/OpenPhenom: §4 | GPU pod, or CPU for CP | the harness reproduces ShapeShift's CellProfiler replicate AUC within ±0.02 on the same wells; the §2 fidelity gates pass, or the failure is flagged. **source_6 stays locked** (no `eval.unlock_heldout`) | ≤ 24 |
-| **G1 pilot** | **`bash scripts/pod.sh pilot`** | GPU pod (A100 SXM) | `results/g1_report.txt` (from `scripts/check_gates.py g1`): throughput ≥ 250/s; data_wait < 10%; GPU busy ≥ 85%; no collapse (teacher entropy away from 0 and from log K; feat_std > 0.1× initial); dev cross-source mAP ≥ ImageNet-frozen + 0.01 (one dev evaluation at the end of epoch 1). The report also prints the plan tier implied by the throughput | ≤ 31 |
+| **G1 pilot** | **`bash scripts/pod.sh pilot`** | GPU pod (A100 SXM) | `results/g1_report.txt` (from `scripts/check_gates.py g1`): throughput ≥ 250/s; data_wait < 10%; GPU busy ≥ 85%; no collapse (teacher entropy away from 0 and from log K; feat_std > 0.1× initial); dev cross-source mAP ≥ ImageNet-frozen + 0.01, read at the **end of the LR warmup, epoch 10** (`run.max_steps: 13700`; DEVIATIONS.md D5 - this was 2 h of wall clock until 2026-12-27, which stopped the pilot at epoch 7 inside the warmup). The report also prints the plan tier implied by the throughput | ≤ 31 |
 | H100 benchmark | `python scripts/train.py --config configs/pilot.yaml --run-dir runs/h100_bench --resume none run.max_minutes=30` on an H100 PCIe pod (after `setup`; copy `data/` from the volume); compare `samples_per_s` with the A100 | H100 PCIe pod, 30 min | switch if its $/sample is ≥ 10% lower: (2.89 / sps_H100) ≤ 0.9 × (2.19 / sps_A100) | ≤ 33 |
 | Main run, seed 0 | `bash scripts/pod.sh main` (resumes the pilot checkpoint: same config hash) | GPU pod | **G2 at epoch 25:** first score CellProfiler on exactly the dev-cache wells, `python scripts/evaluate.py --config configs/full.yaml --cellprofiler-gallery --restrict-to-dev-cache --out results/dev_cp_devwells`, then `python scripts/check_gates.py g2 --run runs/full_seed0 --cellprofiler-dev results/dev_cp_devwells/results.json`. Fail → stop, keep the checkpoint, skip seed 1 and the ablations, write the evaluation study. **G3 at epoch 100:** dev metrics at epoch 100 ≥ epoch 50 (`runs/full_seed0/dev_log.csv`); else use the best dev checkpoint (the `ckpt-epoch*` files) by dev cross-source mAP | G2: ≤ 55; end: ≤ 118 |
 | Seed 1 | `bash scripts/pod.sh seed1` | GPU pod | only if G1 throughput ≥ 250/s (200–250/s: add `optim.epochs=50`) | ≤ 203 |

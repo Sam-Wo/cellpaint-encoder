@@ -1,0 +1,10 @@
+{
+ "device": "cuda",
+ "batch": 256,
+ "steps": 60,
+ "wall_s": 40.37124037742615,
+ "samples_per_s_steady": 391.3264740057869,
+ "flops_per_sample": 104725663744,
+ "achieved_tflops": 40.9819247308552,
+ "threads": 36
+}

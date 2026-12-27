@@ -1,0 +1,8 @@
+PASS  throughput_samples_per_s: 493.5135323107413
+PASS  data_wait_frac: 0.0010682276923208
+PASS  gpu_busy_pct_median: 93.0
+PASS  teacher_entropy_not_at_extremes: 4.1073150634765625
+PASS  feat_std_vs_initial: 0.7533702920669089
+FAIL  dev_xsrc_vs_imagenet_plus_0.01: 0.0568 vs 0.1010
+plan tier at 494 samples/s: full plan (2 seeds x 100 epochs + 3 ablations)
+GATE G1 FAIL

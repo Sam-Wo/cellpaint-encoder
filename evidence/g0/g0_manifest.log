@@ -1,0 +1,28 @@
+plates: 392
+{
+ "sites": 291746,
+ "train_sites": 178467,
+ "dev_sites": 13387,
+ "norm_sites": 25088,
+ "eval_sites": {
+  "E1": 42821,
+  "E2": 27450,
+  "E3": 30720,
+  "E4": 12288
+ },
+ "train_wells": 59489,
+ "train_plates_by_source": {
+  "source_10": 24,
+  "source_2": 51,
+  "source_3": 47,
+  "source_8": 42
+ },
+ "heldout_plates_by_source": {
+  "source_10": 6,
+  "source_2": 13,
+  "source_3": 12,
+  "source_8": 11
+ },
+ "bytes_downloaded": 1229691146
+}
+rc=0

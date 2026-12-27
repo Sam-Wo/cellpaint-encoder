@@ -1,0 +1,7 @@
+{
+ "stopped": "max_minutes",
+ "step": 9590,
+ "total_steps": 137000,
+ "seconds": 7243.3234848976135,
+ "run_dir": "runs/full_seed0"
+}

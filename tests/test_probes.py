@@ -45,3 +45,28 @@ def test_source_probe_and_same_well_gap():
     assert s["bal_acc_source"] > 0.9 and s["silhouette_source"] > 0
     g = same_well_gap(meta, X)
     assert set(g) >= {"within_same_well", "within_diff_well", "across_same_well", "across_diff_well"}
+
+
+def test_chance_is_set_by_the_labels_present_not_the_plate_format():
+    """On the anchor plates the DMSO wells of sources 2/3/8 occupy only columns 2 and 23, so the
+    column probe is binary and its chance level is 0.5, not 1/24. Rows span the plate, so the row
+    chance stays 1/16."""
+    import numpy as np
+    import pandas as pd
+
+    rng = np.random.default_rng(0)
+    n_plates, rows_per_plate = 8, 16
+    recs = []
+    for p in range(n_plates):
+        for r in range(rows_per_plate):
+            for c in (1, 22):  # columns 2 and 23, as the real anchor platemaps lay them out
+                recs.append({"plate": f"P{p}", "row": r, "col": c, "is_dmso": True})
+    meta = pd.DataFrame(recs)
+    X = rng.normal(size=(len(meta), 16))
+
+    r = position_probe(meta, X, meta.is_dmso.to_numpy())
+    assert r["n_col_labels"] == 2
+    assert r["chance_col"] == 0.5
+    assert r["n_row_labels"] == 16
+    assert r["chance_row"] == 1 / 16
+    assert r["plate_format"] == [16, 24]

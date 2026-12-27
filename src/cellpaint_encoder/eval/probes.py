@@ -69,16 +69,29 @@ def position_probe(
     n_cols: int = 24,
     seed: int = 0,
 ) -> dict:
-    """Predict row (16 classes) and column (24) with L2 logistic regression, GroupKFold by plate.
-    Balanced accuracy vs chance; edge-vs-interior AUC."""
+    """Predict row (up to 16 classes) and column (up to 24) with L2 logistic regression,
+    GroupKFold by plate. Balanced accuracy vs chance; edge-vs-interior AUC.
+
+    ``chance_row``/``chance_col`` are 1 / (number of distinct labels **actually present** in the
+    evaluated wells, which balanced accuracy averages over), not 1 / the plate format. The two
+    differ whenever the evaluated wells do not span the plate: on the 176 anchor plates the DMSO
+    wells of sources 2, 3 and 8 occupy only columns 2 and 23, so column is a binary problem with
+    chance 0.5, not 1/24. ``n_row_labels``/``n_col_labels`` are reported so the null is explicit.
+    ``n_rows``/``n_cols`` define the plate format and are used only for the edge flag.
+    """
     m = np.ones(len(meta), bool) if rows is None else rows
     d, Xm = meta[m], X[m]
     groups = d["plate"].astype(str).to_numpy()
+    n_row_labels = int(len(np.unique(d["row"].to_numpy())))
+    n_col_labels = int(len(np.unique(d["col"].to_numpy())))
     out = {
         "n_wells": int(m.sum()),
         "n_plates": int(len(np.unique(groups))),
-        "chance_row": 1 / n_rows,
-        "chance_col": 1 / n_cols,
+        "n_row_labels": n_row_labels,
+        "n_col_labels": n_col_labels,
+        "chance_row": 1 / n_row_labels if n_row_labels else float("nan"),
+        "chance_col": 1 / n_col_labels if n_col_labels else float("nan"),
+        "plate_format": [int(n_rows), int(n_cols)],
     }
     for name, y in (("row", d["row"].to_numpy()), ("col", d["col"].to_numpy())):
         pred, note = _fit_predict(Xm, y, groups, seed=seed)
