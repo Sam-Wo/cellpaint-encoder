@@ -1,0 +1,210 @@
+data:
+  anchor_wells: data/anchor/anchor_wells_high.parquet
+  jump_wells: data/jump/well.csv.gz
+  train_sources:
+  - source_2
+  - source_3
+  - source_8
+  - source_10
+  heldout_source: source_6
+  eval_sources:
+  - source_2
+  - source_3
+  - source_8
+  - source_10
+  - source_6
+  dev_sources:
+  - source_2
+  - source_3
+  - source_8
+  excluded_sources:
+  - source_15
+  - source_7
+  plates: []
+  manifest_seed: 0
+  heldout_plate_frac: 0.2
+  sites_per_well: 3
+  n_eval_dmso_per_plate: 16
+  n_dev_dmso_per_plate: 4
+  norm_sites_per_plate: 64
+  eval_sites_per_well: 0
+  max_train_wells_per_plate: 0
+  max_anchor_wells_per_plate: 0
+  eval_compounds: []
+  anchor_wells_low: data/anchor/anchor_wells_low.parquet
+  plate_table: data/jump/plate.csv.gz
+  e3_sources:
+  - source_2
+  - source_3
+  - source_6
+  - source_8
+  - source_10
+  e3_plates_per_source: 4
+  e4_sources:
+  - source_3
+  - source_10
+  e4_plates_per_source: 4
+  extra_sites_per_well: 4
+  raw_mirror: null
+  byte_cap: 0
+  s3_workers: 64
+  norm_mode: per_plate_dmso
+  pct_lo: 0.1
+  pct_hi: 99.9
+  tile_size: 448
+  tiles_per_site: 2
+  fg_min: 0.01
+  dev_site_size: 896
+  shard_max_bytes: 1000000000.0
+  zstd_level: 3
+  resample_um_per_px: 0.65
+  resample_tol: 0.02
+  pixel_size_um:
+    source_1: 0.597976
+    source_2: 0.65
+    source_3: 0.597976
+    source_4: 0.597976
+    source_5: 0.64974
+    source_6: 0.646187
+    source_7: 0.65
+    source_8: 0.7032
+    source_9: 0.597976
+    source_10: 0.6516944
+    source_11: 0.597976
+    source_13: 0.65
+    source_15: 0.597976
+  shards_dir: data/shards/train
+  dev_shards_dir: data/shards/dev
+  manifest: data/manifest.parquet
+  balance: source
+  dmso_cap: 0.2
+  num_workers: 10
+  prefetch_factor: 4
+  pin_memory: true
+  tile_cache_mb: 0
+  channel_mean: []
+  channel_std: []
+model:
+  arch: vit_small
+  patch_size: 16
+  in_chans: 5
+  embed_dim: 384
+  depth: 12
+  num_heads: 6
+  mlp_ratio: 4.0
+  drop_path: 0.1
+  init: imagenet_dino
+  init_weights: data/weights/dino_deitsmall16_pretrain.pth
+  compile: false
+dino:
+  out_dim: 65536
+  hidden_dim: 2048
+  bottleneck_dim: 256
+  norm_last_layer: true
+  warmup_teacher_temp: 0.04
+  teacher_temp: 0.07
+  warmup_teacher_temp_epochs: 30.0
+  student_temp: 0.1
+  center_momentum: 0.9
+  momentum_teacher: 0.996
+  freeze_last_layer_epochs: 1.0
+  global_crop_size: 224
+  local_crop_size: 96
+  n_local_crops: 6
+  scale_jitter: 0.2
+  aug:
+    gain:
+    - 0.8
+    - 1.25
+    offset_std: 0.05
+    gamma:
+    - 0.8
+    - 1.25
+    p_intensity: 0.5
+    blur_sigma:
+    - 0.1
+    - 1.0
+    p_blur_global1: 1.0
+    p_blur_global2: 0.1
+    p_blur_local: 0.5
+    noise_std: 0.02
+    p_noise: 0.3
+    p_channel_dropout: 0.1
+optim:
+  epochs: 100
+  batch_size: 256
+  accum_steps: 1
+  base_lr: 0.0005
+  min_lr: 1.0e-06
+  warmup_epochs: 10.0
+  weight_decay: 0.04
+  weight_decay_end: 0.4
+  clip_grad: 3.0
+  clip_mode: per_param
+  betas:
+  - 0.9
+  - 0.999
+run:
+  name: full
+  out_dir: runs
+  seed: 0
+  device: auto
+  precision: bf16
+  epoch_size: 0
+  max_steps: 0
+  stop_at_step: 34250
+  max_minutes: 0
+  ckpt_every_minutes: 30.0
+  ckpt_every_steps: 0
+  keep_last: 2
+  keep_every_epochs: 25
+  log_every_steps: 50
+  threads: 0
+  deterministic: false
+  cudnn_benchmark: true
+log:
+  csv: true
+  tensorboard: true
+  wandb: false
+  wandb_project: cellpaint-encoder
+eval:
+  dev_every_epochs: 10
+  grid: 4
+  crop: 224
+  batch_size: 64
+  dev_query_sources:
+  - source_2
+  - source_3
+  - source_8
+  dev_reference_sources:
+  - source_2
+  - source_3
+  - source_8
+  reference_sources:
+  - source_2
+  - source_3
+  - source_8
+  - source_10
+  m1_sources:
+  - source_2
+  - source_3
+  - source_6
+  - source_8
+  low_dose_source: source_7
+  query_source: source_6
+  unlock_heldout: false
+  eps_grid:
+  - 0.1
+  - 1.0
+  - 3.0
+  - 10.0
+  var_keep: 0.99
+  clip_z: 50.0
+  mad_floor_rel: 0.01
+  mad_floor_abs: 1.0e-12
+  n_boot: 10000
+  n_null: 1000
+  moa_table: data/anchor/moa.csv
+  seed: 0
+  target_table: data/jump/target2_targets.csv
+  n_label_shuffle: 100

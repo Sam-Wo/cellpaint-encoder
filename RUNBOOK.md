@@ -77,7 +77,7 @@ scp -P <PORT> -r root@<HOST>:/workspace/cellpaint-encoder/runs/full_seed0 ./runs
 
 **Idle instances bill at the full rate.** A gated run script that stops at a failed gate leaves the GPU idle but billing. When a gate fails overnight, the instance keeps charging until someone acts: the G1 failure above left it idle for about 10 h. If a long chain might halt unattended, either copy off and destroy as soon as it halts, or accept the idle cost knowingly.
 
-**Rebuilding versus keeping the cache.** The training cache costs ~1.9 TB of transfer and ~94 min to build, then ~$0.11/GB-month to keep on a live instance. If the plan needs more than one rental, price a persistent vast.ai volume against rebuilding; if it needs only one, rebuild and destroy.
+**Rebuilding versus keeping the cache.** Measured 2026-12-27: the full cache costs **2.47 TB of transfer and 2.8 h wall** (plate norm 80 min, train shards 77 min, dev shards 11 min; 186 GB train + 27 GB dev on disk), then ~$0.11/GB-month to keep on a live instance. If the plan needs more than one rental, price a persistent vast.ai volume against rebuilding; if it needs only one, rebuild and destroy.
 
 **Stopping and destroying.**
 - **Do not stop the instance between stages.** Storage keeps billing while it is stopped. Whether the GPU can be rented by someone else meanwhile, so that the instance cannot restart, is not documented; treat it as a risk.
@@ -322,6 +322,24 @@ Measured on the development laptop: Ryzen 7 5800X3D (8 cores, 16 threads), Windo
 - CUDA wheel and driver compatibility (`cu128`).
 
 The planning rates in DESIGN §5.2 (A100 280/s, H100 PCIe 420/s) stay **[E]**.
+
+**G0's cache-build gate does not predict the build, and must not be used to choose a host.**
+`bench_io.py cache` measures decode + illumination + plate-norm + tiling with the files already
+local ("CPU only when `data.raw_mirror` holds the files (no network)"), so it reports a CPU ceiling.
+The real build is bound by S3 throughput under concurrency. Measured on two hosts:
+
+| | G0 cache gate | Real train build | S3 single-stream |
+|---|---|---|---|
+| Amsterdam, 69 effective cores (2026-12-26) | 49.9 sites/s | ~31.6 sites/s | 100.2 MB/s |
+| Oregon, 61 effective cores (2026-12-27) | **94.1 sites/s** | **38.7 sites/s** | 120.5 MB/s |
+
+The Oregon host benchmarked **1.9× faster** and built only **1.2× faster**; during the build its load
+average sat at 27 of 61 cores, i.e. CPU was never the limit. Budget the build from **aggregate S3
+bandwidth**, not from this gate: the 2026-12-27 build moved 2.47 TB in 2.8 h wall (plate norm 80 min,
+train shards 77 min, dev shards 11 min) for 178,467 sites and 350,975 tiles. Keep the ≥40 sites/s gate
+as a floor that rejects a CPU-starved box, and treat any figure above it as "CPU is not the problem"
+rather than as a speed estimate. What would actually predict the build is a **concurrent** multi-process
+S3 benchmark, which `bench_io.py s3` does not do (it is single-process; see D2).
 
 ---
 

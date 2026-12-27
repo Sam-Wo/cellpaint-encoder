@@ -1,0 +1,60 @@
+{
+ "encoder": "random_init",
+ "dev_cross_source_mAP": 0.03372874187295248,
+ "by_query_source": {
+  "source_2": 0.035388389871074837,
+  "source_3": 0.03258951793269533,
+  "source_8": 0.033182669908546236
+ },
+ "M1_mAP": 0.06771617885729704,
+ "M2_mAP": 0.04274626107249944,
+ "eps": 10.0,
+ "position_probe": {
+  "n_wells": 704,
+  "n_plates": 176,
+  "n_row_labels": 16,
+  "n_col_labels": 2,
+  "chance_row": 0.0625,
+  "chance_col": 0.5,
+  "plate_format": [
+   16,
+   24
+  ],
+  "bal_acc_row": 0.07179449368680192,
+  "bal_acc_col": 0.6560047792811703,
+  "edge_auc": 0.6005141675515566
+ },
+ "source_probe_raw": {
+  "n_wells": 704,
+  "n_sources": 3,
+  "bal_acc_source": 0.9944606285310735,
+  "chance_source": 0.3333333333333333,
+  "bal_acc_batch_within_source": 0.7518714905263818,
+  "silhouette_source": 0.25401589274406433
+ },
+ "source_probe_z": {
+  "n_wells": 704,
+  "n_sources": 3,
+  "bal_acc_source": 0.28458786376718903,
+  "chance_source": 0.3333333333333333,
+  "bal_acc_batch_within_source": 0.18806602515841644,
+  "silhouette_source": -0.004833028186112642
+ },
+ "source_probe_post": {
+  "n_wells": 704,
+  "n_sources": 3,
+  "bal_acc_source": 0.2942662529314572,
+  "chance_source": 0.3333333333333333,
+  "bal_acc_batch_within_source": 0.18354444091536481,
+  "silhouette_source": -0.0029309161473065615
+ },
+ "same_well_gap": {
+  "within_same_well": 0.026083513138177375,
+  "within_diff_well": -0.0005039885570136455,
+  "across_same_well": 0.005422348041514913,
+  "across_diff_well": 0.0004917314103172405,
+  "n_within_same_well_pairs": 2612,
+  "n_across_same_well_pairs": 5070
+ },
+ "n_wells": 1679
+}

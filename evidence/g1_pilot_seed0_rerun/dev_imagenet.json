@@ -1,0 +1,60 @@
+{
+ "encoder": "imagenet_dino",
+ "dev_cross_source_mAP": 0.10102212160316339,
+ "by_query_source": {
+  "source_2": 0.10729138435266987,
+  "source_3": 0.09660032524601068,
+  "source_8": 0.0990791642797289
+ },
+ "M1_mAP": 0.1424818777750013,
+ "M2_mAP": 0.08839541703377343,
+ "eps": 10.0,
+ "position_probe": {
+  "n_wells": 704,
+  "n_plates": 176,
+  "n_row_labels": 16,
+  "n_col_labels": 2,
+  "chance_row": 0.0625,
+  "chance_col": 0.5,
+  "plate_format": [
+   16,
+   24
+  ],
+  "bal_acc_row": 0.11437220548426083,
+  "bal_acc_col": 0.5595795524267768,
+  "edge_auc": 0.7219024199407591
+ },
+ "source_probe_raw": {
+  "n_wells": 704,
+  "n_sources": 3,
+  "bal_acc_source": 1.0,
+  "chance_source": 0.3333333333333333,
+  "bal_acc_batch_within_source": 0.810697179481147,
+  "silhouette_source": 0.6878095865249634
+ },
+ "source_probe_z": {
+  "n_wells": 704,
+  "n_sources": 3,
+  "bal_acc_source": 0.33948356385246775,
+  "chance_source": 0.3333333333333333,
+  "bal_acc_batch_within_source": 0.1794111534600665,
+  "silhouette_source": -0.0032417350448668003
+ },
+ "source_probe_post": {
+  "n_wells": 704,
+  "n_sources": 3,
+  "bal_acc_source": 0.3382197893348257,
+  "chance_source": 0.3333333333333333,
+  "bal_acc_batch_within_source": 0.1611472351621808,
+  "silhouette_source": -0.002424342790618539
+ },
+ "same_well_gap": {
+  "within_same_well": 0.02040047698553615,
+  "within_diff_well": -0.0014545259332227275,
+  "across_same_well": 0.0026283013299118634,
+  "across_diff_well": -0.0008662113462638068,
+  "n_within_same_well_pairs": 2612,
+  "n_across_same_well_pairs": 5070
+ },
+ "n_wells": 1679
+}

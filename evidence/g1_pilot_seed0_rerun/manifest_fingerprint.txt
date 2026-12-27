@@ -1,0 +1,4 @@
+manifest data/manifest.parquet
+training rows 178467
+training hash ab1d8a66a6791ac3501a9b5b23300c2f4dae552d410e73c4f6c6df7f1f565bd9
+manifest fingerprint OK

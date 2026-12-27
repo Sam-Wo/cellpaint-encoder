@@ -1,0 +1,16 @@
+{
+ "config_hash": "c900494f6d",
+ "iters_per_epoch": 1370,
+ "total_steps": 137000,
+ "micro_batch": 256,
+ "accum_steps": 1,
+ "effective_batch": 256,
+ "n_tiles": 350975,
+ "device": "cuda",
+ "init": {
+  "missing": [],
+  "unexpected": [],
+  "n_tensors": 150
+ },
+ "resumed_from": "runs/full_seed0/ckpt-step000013700.pt"
+}

@@ -1,0 +1,86 @@
+{
+ "shards": "data/shards/dev",
+ "channels": [
+  "DNA",
+  "ER",
+  "RNA",
+  "AGP",
+  "Mito"
+ ],
+ "channel_mean_used": [
+  0.071534,
+  0.127476,
+  0.134491,
+  0.146194,
+  0.106109
+ ],
+ "channel_std_used": [
+  0.152357,
+  0.158348,
+  0.15399,
+  0.148587,
+  0.109784
+ ],
+ "n_tiles": 512,
+ "tile_0_1": {
+  "per_channel_mean": [
+   0.0719,
+   0.1174,
+   0.125,
+   0.1401,
+   0.0956
+  ],
+  "per_channel_std": [
+   0.1487,
+   0.1513,
+   0.1489,
+   0.1459,
+   0.1087
+  ],
+  "min": 0.0,
+  "max": 1.0
+ },
+ "global_crops_at_vit_input": {
+  "per_channel_mean": [
+   0.0039,
+   -0.0702,
+   -0.0838,
+   -0.0607,
+   -0.0823
+  ],
+  "per_channel_std": [
+   1.0156,
+   0.9887,
+   0.9997,
+   1.0239,
+   1.041
+  ],
+  "min": -2.7331,
+  "max": 11.4473
+ },
+ "local_crops_at_vit_input": {
+  "per_channel_mean": [
+   -0.0095,
+   -0.0843,
+   -0.074,
+   -0.0499,
+   -0.1143
+  ],
+  "per_channel_std": [
+   1.0044,
+   0.9852,
+   0.9923,
+   1.0203,
+   1.0513
+  ],
+  "min": -2.9262,
+  "max": 11.5892
+ },
+ "local_crop_foreground": {
+  "n_local_crops": 3072,
+  "mean_fg_fraction": 0.5017,
+  "p05_fg_fraction": 0.0174,
+  "near_empty_pct": 11.13,
+  "near_empty_threshold_pct": 10.0
+ }
+}

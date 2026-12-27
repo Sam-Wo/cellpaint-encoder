@@ -1,0 +1,6 @@
+{
+ "sites": 2400,
+ "procs": 61,
+ "sites_per_s": 94.06023285153601,
+ "note": "CPU only when data.raw_mirror holds the files (no network)"
+}
