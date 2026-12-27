@@ -96,3 +96,29 @@ Each entry gives the date, the change, the reason, and whether any result (dev o
 ## Note on the plate normalisation driver (2026-12-26, not a deviation)
 
 `data/plate_norm.json` was computed by a parallel driver (`scripts/par_plate_norm.py`) that calls the registered `compute_plate_norms` once per plate, instead of the serial loop inside `write_shards.py`. The function, its arguments and the manifest are unchanged, and plates are independent by construction. The run checks every plate it computes against the serial values for the plates the serial loop had already written, and stops if any differ. This affects wall-clock time only.
+
+## D8. Seed 0 continues past a failed G1 to the pre-registered G2 checkpoint (2026-12-28)
+
+- **Registered (DESIGN §5.4):** if G1 criterion (b) or (c) fails, "stop, inspect augmentations and normalisation, and re-pilot once". That single re-pilot is D5, and it failed:
+
+  | G1 criterion | Measured | Verdict |
+  |---|---|---|
+  | throughput >= 250 samples/s | 436.2 | PASS |
+  | data wait < 10% | 0.08% | PASS |
+  | GPU busy >= 85% | 0.0 | FAIL (instrument, see below) |
+  | teacher entropy away from extremes | 3.716 of max 11.09 | PASS |
+  | feat_std > 0.1x initial | 0.529x | PASS |
+  | dev cross-source mAP >= ImageNet + 0.01 | **0.0680 vs 0.1110** | **FAIL** |
+
+  The registered path therefore ends at "stop". Continuing is a deviation, and it is made with every result in hand.
+- **The GPU-busy failure is a broken meter, not an idle GPU.** `runs/full_seed0/gpu_util.csv` is almost all zeros on this host, while the same run sustained 436 samples/s with a 0.08% data wait and a measured 29.6 GB of allocated device memory. No idle-GPU account is consistent with those three. The reading is treated as missing, not as failed; it is not used to justify anything here.
+- **Change:** seed 0 resumes from `ckpt-step000013700.pt` (epoch 10) and runs to **step 34,250, epoch 25** - the G2 checkpoint exactly as registered - under `configs/full.yaml` with `run.stop_at_step: 34250`. `config_hash()` is `c900494f6d` for both `pilot.yaml` and `full.yaml`, so the pilot is literally the main run's first 10 epochs and the resume changes no science. `stop_at_step` is a non-science key. **No new gate and no new threshold is invented**: epoch 25 and G2's three registered criteria (dev cross-source mAP >= CellProfiler's dev value; dev M1 >= CellProfiler - 0.01; position-probe row accuracy <= 1.5x CellProfiler's) are applied unchanged. The run stops there and starts nothing further.
+- **Reason:** criterion (c) exists to catch broken augmentations or normalisation before the main run is paid for. The inspection the gate prescribes has now actually been carried out, which it had not been when D5 was written:
+  - **Normalisation parity confirmed empirically**, not only by reading code: `results/augment_inspection.json` measures global crops reaching the ViT at per-channel mean within 0.084 of zero and std 0.989-1.024, and local crops at mean within 0.114 and std 0.985-1.051.
+  - **No shortcut found.** Every probe sits at its baselines: `source_probe_raw` is 1.00 for us, 1.00 for ImageNet-frozen and 0.994 for random init, so source being linearly decodable from raw embeddings is a property of the images, not of our training; `source_probe_post` 0.32-0.35 against baselines 0.338 and 0.294; `batch_probe_post` 0.15-0.19 against 0.161 and 0.184; position-column 0.63-0.69 against random init's 0.656 at a chance of 0.5 (D4).
+  - **One unexplained observation:** `same_well_gap` is 0.039-0.044 for us against 0.020 (ImageNet) and 0.026 (random init). It is the only diagnostic outside both baselines. It is recorded as open; no mechanism is claimed for it.
+  - So the failure mode (c) is designed to detect is **absent**. What (c) measured instead is a 10-epoch from-scratch DINO against a fully-trained ImageNet ViT, read at the exact step the LR schedule first reaches its peak.
+- **The argument that (c) was mis-specified is being tested, not asserted.** It is an argument made after two failures, which is the weakest position from which to make it, so it is not used to wave the gate through to the full plan. Epoch 25 is the cheapest pre-registered point that settles it, and G2 is a real gate with a pre-planned fallback (DESIGN §5.4: stop, keep the checkpoint, skip seed 1 and the ablations, and write up the evaluation study).
+- **Prediction, recorded before the run starts:** dev cross-source mAP at epoch 25 is expected to land **between 0.09 and 0.12**. Epoch 10 is 0.0680, and the epoch 9 -> 10 step was **+0.0109**, the largest single-epoch gain of the pilot, arriving exactly as the LR peaked - which is the one piece of evidence favouring continuation, and a single point. On that range **G2 is predicted to FAIL** its primary criterion, since CellProfiler's dev value is 0.1480; the top of the range would clear the old G1 bar of 0.1110 but not G2's. The decision this run informs is therefore not "did G2 pass" but **whether the curve bends upward once training runs at full LR**: flat or near-flat at epoch 25 ends the training arm and triggers the evaluation study; a clear bend is the case for re-specifying (c) and paying for the full plan. Recorded so that neither outcome can be reinterpreted afterwards.
+- **Spending:** about 20,550 further steps, ~4.5 h at the measured 1.26 steps/s wall-clock, on an already-rented instance. source_6 remains locked and no held-out number has been computed.
+- **Results seen when made:** yes - the complete G1 pilot trajectory, both dev baselines, the CellProfiler dev scoring, the augmentation inspection and all shortcut probes, as above.
