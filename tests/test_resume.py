@@ -77,3 +77,27 @@ def test_sigterm_stop_checkpoints_and_resumes_identically(synthetic_shards, tmp_
     assert t2.train(resume="auto")["stopped"] == "schedule_done"
     eq = state_equal(st_ref, t2.state_dict())
     assert all(eq.values()), eq
+
+
+def test_stop_at_step_is_absolute_across_a_resume(synthetic_shards, tmp_path):
+    """``run.max_steps`` counts the steps of one process, so a resume restarts its count and
+    overshoots; ``run.stop_at_step`` is absolute and lands on the same step either way. The G1 pilot
+    stops at the end of the LR warmup, so it must survive a pre-emption (DEVIATIONS.md D5)."""
+    # stop early, then resume with the same absolute target: must stop at 3, not 2 + 3.
+    cfg_a = _cfg(synthetic_shards, tmp_path, ["run.max_steps=2", "run.stop_at_step=3"])
+    t1 = Trainer(cfg_a, tmp_path / "s", install_signals=False)
+    out1 = t1.train(resume=None)
+    assert out1["stopped"] == "max_steps" and out1["step"] == 2
+    del t1
+
+    cfg_b = _cfg(synthetic_shards, tmp_path, ["run.stop_at_step=3"])
+    t2 = Trainer(cfg_b, tmp_path / "s", install_signals=False)
+    out2 = t2.train(resume="auto")
+    assert out2["stopped"] == "stop_at_step"
+    assert out2["step"] == 3, "stop_at_step must be absolute, not counted from the resume"
+
+    # and a straight run with the same target stops at exactly the same step
+    t3 = Trainer(
+        _cfg(synthetic_shards, tmp_path, ["run.stop_at_step=3"]), tmp_path / "d", install_signals=False
+    )
+    assert t3.train(resume=None)["step"] == 3

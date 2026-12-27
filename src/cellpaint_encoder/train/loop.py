@@ -382,6 +382,8 @@ class Trainer:
                 stop_now = "signal"
             elif r.max_steps and steps_this_run >= r.max_steps:
                 stop_now = "max_steps"
+            elif r.stop_at_step and self.step >= r.stop_at_step:
+                stop_now = "stop_at_step"
             elif r.max_minutes and (time.time() - t_start) / 60 >= r.max_minutes:
                 stop_now = "max_minutes"
             time_ckpt = r.ckpt_every_minutes and (time.time() - last_ckpt) / 60 >= r.ckpt_every_minutes

@@ -162,7 +162,11 @@ class RunCfg:
     device: str = "auto"  # auto | cpu | cuda
     precision: str = "bf16"  # bf16 | fp16 (GradScaler) | fp32
     epoch_size: int = 0  # tiles per epoch; 0 = number of tiles in the shards
-    max_steps: int = 0  # stop (with a checkpoint) after this many optimiser steps; schedule unchanged
+    max_steps: int = 0  # stop (with a checkpoint) after this many steps *of this run*; schedule unchanged
+    # Stop at this absolute step of the schedule, counted from the run's start and not from this
+    # process's start, so a resume after pre-emption lands on the same step. Use this, not
+    # max_steps, to stop at a point in the schedule such as the end of the LR warmup (the G1 pilot).
+    stop_at_step: int = 0
     max_minutes: float = 0  # wall-clock stop (pilot); schedule unchanged
     ckpt_every_minutes: float = 30
     ckpt_every_steps: int = 0
@@ -227,6 +231,7 @@ NON_SCIENCE_KEYS = {
     "run.out_dir",
     "run.name",
     "run.max_steps",
+    "run.stop_at_step",
     "run.max_minutes",
     "run.ckpt_every_minutes",
     "run.ckpt_every_steps",

@@ -31,9 +31,11 @@ run:
   # The pilot ends at the end of the LR warmup (run.warmup_epochs = 10), not at a wall-clock time:
   # 10 x 1,370 steps/epoch = 13,700 of the full run's 137,000. See DEVIATIONS.md D5 - the first
   # pilot stopped at epoch 7, inside the warmup, and failed G1(c) there. max_minutes is now only a
-  # runaway guard (10 epochs is ~2.9 h at the measured 339 samples/s wall-clock). Both keys are in
-  # NON_SCIENCE_KEYS, so the run hash is unchanged at c900494f6d.
-  max_steps: 13700
+  # runaway guard (10 epochs is ~2.9 h at the measured 339 samples/s wall-clock). stop_at_step is
+  # absolute, so a resume after pre-emption still stops at step 13,700; run.max_steps counts only
+  # the steps of one process and would overshoot. Both keys are in NON_SCIENCE_KEYS, so the run
+  # hash is unchanged at c900494f6d.
+  stop_at_step: 13700
   max_minutes: 300
   ckpt_every_minutes: 30
 eval:
