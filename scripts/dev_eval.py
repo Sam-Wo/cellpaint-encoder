@@ -52,6 +52,12 @@ def main():
         "M2_mAP": r["M2"]["mAP"],
         "eps": r["eps"],
         "position_probe": r["position_probe"],
+        # Shortcut diagnostics: computed by evaluate_sites on every run, previously discarded here.
+        # source_probe covers source and batch-within-source, both GroupKFold by plate.
+        "source_probe_raw": r["source_probe_raw"],
+        "source_probe_z": r["source_probe_z"],
+        "source_probe_post": r["source_probe_post"],
+        "same_well_gap": r["same_well_gap"],
         "n_wells": r["n_wells"],
     }
     print(json.dumps(out, indent=1, default=str))

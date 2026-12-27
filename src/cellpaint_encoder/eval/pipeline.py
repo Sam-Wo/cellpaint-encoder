@@ -269,6 +269,10 @@ def dev_eval_hook(trainer) -> dict:
     )
     sites = embed_dev_shards(enc, cfg.data.dev_shards_dir, cfg.eval.batch_size)
     r = evaluate_sites(sites, cfg, which=("primary", "m1", "probes"))
+    # The shortcut diagnostics below are already computed by evaluate_sites(..., "probes") on every
+    # dev evaluation; they used to be discarded here. Logging them per epoch costs no extra compute
+    # and gives the trajectory of source/batch separability alongside the retrieval metric, which
+    # is what distinguishes "undertrained" from "learning the wrong thing" (DEVIATIONS.md D4/D5).
     return {
         "cross_source_mAP": r["dev_cross_source"]["mAP"],
         "M1_mAP": r["M1"]["mAP"],
@@ -276,4 +280,9 @@ def dev_eval_hook(trainer) -> dict:
         "eps": r["eps"],
         "pos_probe_row": r["position_probe"]["bal_acc_row"],
         "pos_probe_col": r["position_probe"]["bal_acc_col"],
+        "pos_probe_col_chance": r["position_probe"]["chance_col"],
+        "source_probe_post": r["source_probe_post"]["bal_acc_source"],
+        "source_probe_raw": r["source_probe_raw"]["bal_acc_source"],
+        "batch_probe_post": r["source_probe_post"]["bal_acc_batch_within_source"],
+        "same_well_gap": (r["same_well_gap"]["within_same_well"] - r["same_well_gap"]["within_diff_well"]),
     }
