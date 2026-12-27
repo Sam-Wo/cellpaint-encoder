@@ -10,16 +10,20 @@ the identity columns below, sort by them, and SHA-256 the resulting CSV bytes.
 Exits non-zero if ``--expect`` is given and the hash differs, or if ``--expect-rows`` is given and
 the row count differs.
 
-Reference values, measured on 2026-12-26 on the manifest the G1 pilot's caches were built from,
-after the `drop_incomplete_sites` fix of commit fc55ab2:
+Reference values:
 
-    rows = 178467
+    rows = 178467   # 2026-12-26, the manifest the G1 pilot's caches were built from
+    hash = ab1d8a66a6791ac3501a9b5b23300c2f4dae552d410e73c4f6c6df7f1f565bd9   # 2026-12-27
+
+The row count comes from the 2026-12-26 manifest, after the `drop_incomplete_sites` fix of commit
+fc55ab2 and the manual repair that build needed. The hash was first measured on the 2026-12-27
+rebuild, which this script postdates; that rebuild reproduced the same 178,467 rows on a fresh
+instance from the registered code with **no** manual repair, which is what D6 claims. Both values
+are checked by `pod.sh cache`.
 
 The 2026-12-26 run also recorded a training-row hash of ``d7cfabf20b06c64b`` (16 hex characters),
-computed ad hoc before this script existed; its recipe was not written down, so a rebuild is not
-expected to reproduce that exact string and it is kept only as a historical note. **The row count
-is the check that carries over.** Record the hash this script prints on the first rebuild and
-compare against it from then on.
+computed ad hoc before this script existed; its recipe was not written down, so it is kept only as
+a historical note and is not comparable with the hash above.
 """
 
 from __future__ import annotations

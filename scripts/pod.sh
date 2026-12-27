@@ -83,7 +83,7 @@ case "$STAGE" in
     # Record the training-row fingerprint before ~2 h of cache building (DEVIATIONS.md D6). The row
     # count is the check that carries over from the 2026-12-26 build; the hash is recorded so later
     # rebuilds can be compared with this one.
-    python scripts/manifest_fingerprint.py --expect-rows 178467 | tee results/manifest_fingerprint.txt
+    python scripts/manifest_fingerprint.py --expect-rows 178467 --expect ab1d8a66a6791ac3501a9b5b23300c2f4dae552d410e73c4f6c6df7f1f565bd9 | tee results/manifest_fingerprint.txt
     python scripts/write_shards.py --config "$CFG" --procs "$PROCS"
     python scripts/bench_io.py loader --config "$CFG" --batches 100 | tee results/g0_loader.json
     ;;
