@@ -82,6 +82,23 @@ scp -P <PORT> -r root@<HOST>:/workspace/cellpaint-encoder/runs/full_seed0 ./runs
 **Stopping and destroying.**
 - **Do not stop the instance between stages.** Storage keeps billing while it is stopped. Whether the GPU can be rented by someone else meanwhile, so that the instance cannot restart, is not documented; treat it as a risk.
 - When everything is copied off, destroy the instance: `vastai destroy instance <INSTANCE_ID>`.
+- **The instance can destroy itself, with no API key of yours anywhere.** The vast base image ships
+  its own CLI at `/opt/instance-tools/bin/vastai` plus a Vast-set, instance-scoped `CONTAINER_API_KEY`
+  and `CONTAINER_ID` in the environment. From inside the box:
+
+  ```
+  vastai destroy instance $CONTAINER_ID --api-key $CONTAINER_API_KEY   # verified 2026-12-28
+  ```
+
+  The key is scoped to that container and dies with it, so this needs no personal credential on the
+  rented machine and nothing to rotate afterwards. **Put this as the last line of any gated chain**,
+  after the results have been copied off: a chain that halts at a failed gate otherwise leaves the GPU
+  idle and billing until a human notices, which happened twice on 2026-12-27/28 for about 12 idle hours
+  between them. Guard it so it runs only once the copies are verified, since destroy wipes the
+  container filesystem (`vast-capabilities | jq '.instance.workspace_is_volume'` is `false` here, so
+  `/workspace` is ordinary container storage).
+  `vastai stop instance` is **not** a substitute: it halts GPU charges but keeps billing storage.
+  Guide: `/etc/vast-agents-guide.md` section 13; live state: `vast-capabilities`.
 
 **G0 failure on vast** (S3 < 100 MB/s): destroy the instance, which holds nothing yet, and try another US host. Fall back to Option B (AWS) only if two hosts fail.
 
