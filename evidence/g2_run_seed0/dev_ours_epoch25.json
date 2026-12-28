@@ -1,0 +1,60 @@
+{
+ "encoder": "ours=runs/full_seed0/ckpt-epoch0025.pt",
+ "dev_cross_source_mAP": 0.07749022055350312,
+ "by_query_source": {
+  "source_2": 0.08028774678104157,
+  "source_3": 0.08190841722643391,
+  "source_8": 0.07015669472211614
+ },
+ "M1_mAP": 0.09886107244674221,
+ "M2_mAP": 0.07484832301855865,
+ "eps": 10.0,
+ "position_probe": {
+  "n_wells": 704,
+  "n_plates": 176,
+  "n_row_labels": 16,
+  "n_col_labels": 2,
+  "chance_row": 0.0625,
+  "chance_col": 0.5,
+  "plate_format": [
+   16,
+   24
+  ],
+  "bal_acc_row": 0.0628607196855913,
+  "bal_acc_col": 0.7159718409920237,
+  "edge_auc": 0.6766705788110808
+ },
+ "source_probe_raw": {
+  "n_wells": 704,
+  "n_sources": 3,
+  "bal_acc_source": 1.0,
+  "chance_source": 0.3333333333333333,
+  "bal_acc_batch_within_source": 0.8843736275801494,
+  "silhouette_source": 0.6868782639503479
+ },
+ "source_probe_z": {
+  "n_wells": 704,
+  "n_sources": 3,
+  "bal_acc_source": 0.369540993763991,
+  "chance_source": 0.3333333333333333,
+  "bal_acc_batch_within_source": 0.19698572487295316,
+  "silhouette_source": -0.0033114112447947264
+ },
+ "source_probe_post": {
+  "n_wells": 704,
+  "n_sources": 3,
+  "bal_acc_source": 0.35511939025690226,
+  "chance_source": 0.3333333333333333,
+  "bal_acc_batch_within_source": 0.17296210356672315,
+  "silhouette_source": -0.0017340880585834384
+ },
+ "same_well_gap": {
+  "within_same_well": 0.035233162088926386,
+  "within_diff_well": -0.0008331597823962898,
+  "across_same_well": 0.004563115573925083,
+  "across_diff_well": -0.0006774469843971278,
+  "n_within_same_well_pairs": 2612,
+  "n_across_same_well_pairs": 5070
+ },
+ "n_wells": 1679
+}

@@ -1,0 +1,10 @@
+PASS  throughput_samples_per_s: 435.5792983069335
+PASS  data_wait_frac: 0.0006806773550994
+FAIL  gpu_busy_pct_median: 0.0
+PASS  teacher_entropy_not_at_extremes: 7.478302955627441
+PASS  feat_std_vs_initial: 0.6134963310284618
+FAIL  dev_xsrc_ge_cellprofiler: 0.0745 vs 0.1480
+FAIL  dev_M1_ge_cellprofiler_minus_0.01: 0.1017 vs 0.1720
+PASS  position_probe_le_1.5x_cellprofiler: 0.1078 vs 0.0775
+plan tier at 436 samples/s: full plan (2 seeds x 100 epochs + 3 ablations)
+GATE G2 FAIL
